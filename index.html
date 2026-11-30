@@ -171,31 +171,8 @@ const KEY='cebim2';
 let S,ay=bugun().slice(0,7),sek='ozet',oSek='sabit',filtre='hepsi',ara='',form=null,silinen=null,toastT,calc=null,pinG=null,kilitli=false,gizlendi=0;
 let st={mod:'ay',ay:bugun().slice(0,7),yil:+bugun().slice(0,4),gelir:'maas'};
 
-/* ---------- örnek veriler ---------- */
-function ornekVeri(){
- const t=bugun(),m=+t.slice(5,7),g=+t.slice(8);
- const o={v:3,butce:25000,katSinir:{market:6000,yeme:3000},islemler:[],odenen:{},hesaplar:[],kartlar:[],pin:null,
-  notlar:[{id:uid(),t,metin:'Araba sigortası için 2 teklif daha al.',ornek:true}],
-  hatirlaticilar:[{id:uid(),ad:'Araç muayenesi',tutar:0,tarih:tarihEkleAy(t,1).slice(0,8)+'20',tekrar:'yillik',once:7,siklik:'hergun',tamam:[],ornek:true}],
-  hedefler:[{id:uid(),ad:'Yeni telefon',hedef:40000,tarih:tarihEkleAy(t,6),renk:HRENK[1],katki:[{id:uid(),t:tarihEkleAy(t,-2),tutar:5000},{id:uid(),t:tarihEkleAy(t,-1),tutar:4500},{id:uid(),t,tutar:3000}],kutlanan:[25],ornek:true}],
-  sabitler:[{id:'s1',tip:'gelir',ad:'Maaş',tutar:48000,kat:'maas',periyot:'aylik',gun:15,ay:1,odeme:'nakit',once:0,siklik:'kapali',aktif:true,ornek:true},
-   {id:'s2',tip:'gider',ad:'Ev kirası',tutar:12000,kat:'kira',periyot:'aylik',gun:1,ay:1,odeme:'nakit',once:3,siklik:'hergun',aktif:true,ornek:true},
-   {id:'s3',tip:'gider',ad:'Telefon faturası',tutar:450,kat:'fatura',periyot:'aylik',gun:20,ay:1,odeme:'nakit',once:3,siklik:'bir',aktif:true,ornek:true},
-   {id:'s4',tip:'gider',ad:'İnternet faturası',tutar:600,kat:'fatura',periyot:'aylik',gun:12,ay:1,odeme:'nakit',once:1,siklik:'bir',aktif:true,ornek:true},
-   {id:'s5',tip:'gider',ad:'Araba sigortası',tutar:14500,kat:'sigorta',periyot:'yillik',gun:10,ay:m%12+1,odeme:'nakit',once:7,siklik:'hergun',aktif:true,ornek:true},
-   {id:'s6',tip:'gider',ad:'İhtiyaç kredisi',tutar:4200,kat:'kredi',periyot:'aylik',gun:5,ay:1,odeme:'nakit',taksit:36,odenenTaksit:12,once:3,siklik:'hergun',aktif:true,ornek:true},
-   {id:'s7',tip:'gider',ad:'Dizi-film aboneliği',tutar:230,kat:'abonelik',periyot:'aylik',gun:8,ay:1,odeme:'nakit',once:1,siklik:'bir',aktif:true,ornek:true},
-   {id:'s8',tip:'gider',ad:'Müzik aboneliği',tutar:100,kat:'abonelik',periyot:'aylik',gun:22,ay:1,odeme:'nakit',once:1,siklik:'bir',aktif:true,ornek:true}]};
- const maas=[46500,48000,49200];
- for(let k=2;k>=0;k--){const key=ayKay(t.slice(0,7),-k),[yy,mm]=key.split('-').map(Number),son=k?aySay(yy,mm):g;
-  o.sabitler.forEach(s=>{if(s.periyot!=='aylik'||s.gun>son)return;const id=uid(),tut=s.id==='s1'?maas[2-k]:s.id==='s3'?s.tutar+Math.round(Math.random()*80):s.tutar;
-   o.islemler.push({id,tip:s.tip,t:`${key}-${pad(s.gun)}`,tutar:tut,kat:s.kat,not:s.ad,odeme:'nakit',sabitId:s.id,ayKey:key,ornek:true});o.odenen[s.id+'|'+key]=id});
-  if(k===1&&son>=25)o.islemler.push({id:uid(),tip:'gelir',t:`${key}-25`,tutar:3500,kat:'ekIs',not:'Web sitesi işi',odeme:'nakit',ornek:true});
-  const rast=[['market',[180,650],['Haftalık market','Ekmek, süt','Manav']],['yeme',[90,420],['Öğle yemeği','Kahve','Akşam yemeği']],['ulasim',[40,1200],['Benzin','Toplu taşıma','Otopark']],['eglence',[150,500],['Sinema','Konser bileti']],['giyim',[400,1500],['Mont','Ayakkabı']],['saglik',[120,450],['Eczane']]];
-  for(let d=1;d<=son;d++){const n=d%3===0?2:1;for(let j=0;j<n;j++){const w=Math.random(),r=rast[w<.35?0:w<.65?1:w<.85?2:w<.93?3:w<.97?4:5];
-   o.islemler.push({id:uid(),tip:'gider',t:`${key}-${pad(d)}`,tutar:Math.round((r[1][0]+Math.random()*(r[1][1]-r[1][0]))/5)*5,kat:r[0],not:r[2][Math.floor(Math.random()*r[2].length)],odeme:'nakit',ornek:true})}}}
- o.sabitler.find(s=>s.id==='s6').odenenTaksit=12;
- return o}
+/* ---------- ilk açılış: boş başlar ---------- */
+function bosVeri(){return{v:3,butce:0,katSinir:{},islemler:[],odenen:{},hesaplar:[],kartlar:[],pin:null,notlar:[],hatirlaticilar:[],hedefler:[],sabitler:[]}}
 function kaydet(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}}
 function yukle(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.islemler))return o}catch(e){}return null}
 function tamamla(o){o.katSinir=o.katSinir||{};o.hatirlaticilar=o.hatirlaticilar||[];o.hedefler=o.hedefler||[];o.notlar=o.notlar||[];o.hesaplar=o.hesaplar||[];o.kartlar=o.kartlar||[];o.sabitler=o.sabitler||[];o.odenen=o.odenen||{};if(o.pin===undefined)o.pin=null;
@@ -253,9 +230,9 @@ function ozet(){
  const son=[...S.islemler].filter(i=>i.t<=bg).sort((a,b)=>b.t.localeCompare(a.t)).slice(0,6);
  return ayNav('ay',ayAd(ay))+
  `<section class="hero"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--soft)" stroke-width="14"/>${halka}</svg>
- <div class="c"><small>${kalan>=0?'Kalan bütçe':'Bütçe aşıldı'}</small><span class="big num ${kalan<0?'neg':''}">${para(Math.abs(kalan))}</span></div></div>
- <div class="kpi"><div><small>Bu ay gider</small><div class="big num">${para(gid)}</div><div class="meter ${oran>100?'over':''}"><i style="width:${Math.min(100,oran)}%"></i></div><small>${para(S.butce)} bütçeden %${Math.round(oran)} kullanıldı</small></div>
- ${buAy&&gecen<gs?`<small>Ay sonuna kadar günde ${para(Math.max(0,Math.round(kalan/(gs-gecen+1))))} harcayabilirsin</small>`:''}</div></section>
+ <div class="c">${S.butce?`<small>${kalan>=0?'Kalan bütçe':'Bütçe aşıldı'}</small><span class="big num ${kalan<0?'neg':''}">${para(Math.abs(kalan))}</span>`:`<small>Bu ay kalan</small><span class="big num ${gel-gid<0?'neg':''}">${gel-gid<0?'-':''}${para(Math.abs(gel-gid))}</span>`}</div></div>
+ <div class="kpi"><div><small>Bu ay gider</small><div class="big num">${para(gid)}</div>${S.butce?`<div class="meter ${oran>100?'over':''}"><i style="width:${Math.min(100,oran)}%"></i></div><small>${para(S.butce)} bütçeden %${Math.round(oran)} kullanıldı</small>`:`<button class="sm" data-a="ayarlar" style="margin-top:8px">Aylık bütçe belirle</button>`}</div>
+ ${S.butce&&buAy&&gecen<gs?`<small>Ay sonuna kadar günde ${para(Math.max(0,Math.round(kalan/(gs-gecen+1))))} harcayabilirsin</small>`:''}</div></section>
  <div class="trio"><div><small>Gelir</small><b class="num pos">${para(gel)}</b></div><div><small>Gider</small><b class="num">${para(gid)}</b></div><div><small>Kalan</small><b class="num ${gel-gid<0?'neg':'pos'}">${para(gel-gid)}</b></div></div>
  ${S.islemler.some(i=>i.ornek)?`<div class="sample"><span>Görünen kayıtlar örnek verilerdir.</span><button class="sm" data-a="ornekSil">Örnekleri sil</button></div>`:''}
  <h2>Hatırlatmalar</h2>${hat.length?hat.map(remKart).join(''):'<div class="empty">Bugün için hatırlatma yok.</div>'}
@@ -552,7 +529,7 @@ document.addEventListener('click',e=>{
  else if(a==='pinKapat'){pinG={mod:'kapat',g:''};pinCiz();return}
  else if(a==='pinUnut'){$('#kilit').innerHTML=`<h2>PIN'i mi unuttun?</h2><p style="max-width:360px">Güvenliğin için PIN'siz açmanın tek yolu bu cihazdaki tüm Cebim verilerini silmek. Mağaza sürümünde Face ID veya parmak iziyle de açabileceksin.</p><div class="row" style="width:min(360px,100%)"><button data-a="pinGeri">Geri dön</button><button class="p" data-a="pinSifirla">Verileri sil</button></div>`;return}
  else if(a==='pinGeri'){pinCiz();return}
- else if(a==='pinSifirla'){S=tamamla({butce:25000,islemler:[]});kilitli=false;pinG=null;$('#kilit').classList.remove('on');toast('Veriler silindi, kilit kaldırıldı')}
+ else if(a==='pinSifirla'){S=tamamla({butce:0,islemler:[]});kilitli=false;pinG=null;$('#kilit').classList.remove('on');toast('Veriler silindi, kilit kaldırıldı')}
  else if(a==='kurBilgi'){ac(`<h2 style="margin-top:0">Döviz ve altın</h2>${KUR.map(([n,v,d])=>`<div class="kv" style="font-size:16px;padding:8px 0;border-bottom:1px solid var(--line)"><b>${n}</b><span class="num">${v.toLocaleString('tr-TR',{maximumFractionDigits:2})} ₺ <span class="${d>=0?'pos':'neg'}">${d>=0?'▲':'▼'} %${Math.abs(d).toLocaleString('tr-TR')}</span></span></div>`).join('')}
   <div class="info">Bunlar örnek değerlerdir; prototip internetten veri çekemiyor. Mağaza sürümünde kurlar canlı bir kaynaktan birkaç dakikada bir güncellenecek.</div><div class="row"><button class="p" data-a="kapat">Tamam</button></div>`);return}
  else if(a==='ornekSil'){['islemler','sabitler','hesaplar','kartlar','notlar','hatirlaticilar','hedefler'].forEach(k=>S[k]=S[k].filter(i=>!i.ornek));S.katSinir={};S.odenen={};S.islemler.forEach(i=>{if(i.sabitId)S.odenen[i.sabitId+'|'+i.ayKey]=i.id});toast('Örnek veriler silindi')}
@@ -581,7 +558,7 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Enter'&&form&&e.target.tagName==='INPUT'){e.preventDefault();$('[data-a="formKaydet"]').click()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)gizlendi=Date.now();else if(S.pin&&!kilitli&&gizlendi&&Date.now()-gizlendi>60000)kilitle()});
 
-S=tamamla(yukle()||ornekVeri());
+S=tamamla(yukle()||bosVeri());
 render();kaydet();kurDon();setInterval(kurDon,3500);
 if(S.pin)kilitle();
 }
