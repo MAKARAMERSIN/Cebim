@@ -1,0 +1,75 @@
+name: Android derleme
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Web dosyalarini hazirla
+        run: |
+          npm ci
+          npm run www
+          npx cap sync android
+
+      - name: Imza anahtarini hazirla (varsa)
+        env:
+          KEYSTORE_B64: ${{ secrets.CEBIM_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "CEBIM_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+            echo "Imza anahtari bulundu."
+          else
+            echo "Imza anahtari yok: AAB imzasiz uretilecek (Play'e yuklenemez)."
+          fi
+
+      - name: Derle (APK + AAB)
+        working-directory: android
+        env:
+          CEBIM_KEYSTORE_PASSWORD: ${{ secrets.CEBIM_KEYSTORE_PASSWORD }}
+          CEBIM_KEY_ALIAS: ${{ secrets.CEBIM_KEY_ALIAS }}
+          CEBIM_KEY_PASSWORD: ${{ secrets.CEBIM_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug bundleRelease \
+            -PcebimVersionCode=${{ github.run_number }} \
+            -PcebimVersionName=1.0.${{ github.run_number }}
+          mkdir -p ../cikti
+          cp app/build/outputs/apk/debug/app-debug.apk ../cikti/Cebim-test.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../cikti/Cebim-play.aab
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cebim-android
+          path: cikti/
+
+      - name: Indirme sayfasina koy (Releases)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Cebim 1.0.${{ github.run_number }}
+          body: |
+            Cebim-test.apk: telefona veya BlueStacks'e kurup denemek icin.
+            Cebim-play.aab: Google Play Console'a yuklemek icin.
+          files: |
+            cikti/Cebim-test.apk
+            cikti/Cebim-play.aab

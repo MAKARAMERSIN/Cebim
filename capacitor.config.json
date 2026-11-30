@@ -1,0 +1,6 @@
+{
+  "appId": "com.makaramersin.cebim",
+  "appName": "Cebim",
+  "webDir": "www",
+  "android": { "backgroundColor": "#ffffff" }
+}

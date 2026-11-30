@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Cebim</string>
+    <string name="title_activity_main">Cebim</string>
+    <string name="package_name">com.makaramersin.cebim</string>
+    <string name="custom_url_scheme">com.makaramersin.cebim</string>
+</resources>
