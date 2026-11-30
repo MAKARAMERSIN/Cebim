@@ -35,7 +35,8 @@ label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
 .kur .up{color:#4ccb80}.kur .dn{color:#ff7d8a}
 @keyframes kayan{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
 .top{display:flex;align-items:center;gap:4px;margin:6px 0 10px;flex-wrap:wrap}.top h1{margin-right:auto}
-.top button{min-height:40px;padding:0 10px;font-size:14px}
+.top button{min-height:40px;padding:0 8px;font-size:14px;white-space:nowrap}
+@media (max-width:380px){.top{gap:0}.top h1{font-size:22px}.top button{padding:0 6px;font-size:13px}}
 .month{display:flex;align-items:center;justify-content:space-between;background:var(--soft);border-radius:14px;padding:4px}
 .month b{font-size:17px}
 .hero{background:var(--card);border-radius:22px;padding:18px;margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
@@ -130,7 +131,7 @@ label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
 </style></head><body>
 <button class="kur" data-a="kurBilgi" aria-label="Kur bilgisi"><span class="lbl">ÖRNEK</span><span class="tk" id="kurT"></span></button>
 <div class="app">
-  <div class="top"><h1>Cebim</h1><button class="ghost" data-a="notlar">Notlar</button><button class="ghost" data-a="calc">Hesap makinesi</button><button class="ghost" data-a="ayarlar">Ayarlar</button></div>
+  <div class="top"><h1>Cebim</h1><button class="ghost" data-a="notlar">Notlar</button><button class="ghost" data-a="calc" aria-label="Hesap makinesi">Hesapla</button><button class="ghost" data-a="ayarlar">Ayarlar</button></div>
   <main id="main"></main>
 </div>
 <button class="p fab" data-a="ekle">+ Ekle</button>
