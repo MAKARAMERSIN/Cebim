@@ -4,7 +4,7 @@
   "private": true,
   "description": "Cebim - kişisel harcama takip uygulaması",
   "scripts": {
-    "www": "rm -rf www && mkdir -p www && cp index.html www/index.html",
+    "www": "rm -rf www && mkdir -p www && cp index.html privacy.html www/ && cp -r fonts www/",
     "sync": "npm run www && npx cap sync android"
   },
   "dependencies": {

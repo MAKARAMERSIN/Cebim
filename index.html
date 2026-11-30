@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cebim Harcama Takibi</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Manrope;font-style:normal;font-display:swap;font-weight:200 800;src:url(fonts/manrope-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Manrope;font-style:normal;font-display:swap;font-weight:200 800;src:url(fonts/manrope-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
 /* VOICE: sakin, net, cep telefonu uygulaması gibi
    IDEA: cüzdandaki kartlar, fişler ve kumbara
    PICTURE: ayın giderini kategorilere bölen halka, ortasında kalan bütçe
@@ -146,7 +147,7 @@ const GUNLER=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumar
 const HTUR={vadesiz:'Vadesiz hesap',vadeli:'Vadeli mevduat',birikim:'Birikim hesabı',doviz:'Döviz / altın hesabı'};
 const KRENK=[['#1e3a8a','#3b82f6'],['#7c2d12','#ea580c'],['#14532d','#22c55e'],['#4c1d95','#a855f7'],['#111827','#4b5563']];
 const HRENK=['#ff6b4a','#2563eb','#1f8a4c','#a855f7','#db2777','#d97706'];
-/* Örnek kur değerleri: prototip dış siteye bağlanamaz. Mağaza sürümünde canlı kurla değişecek. */
+/* Örnek kur değerleri: canlı kur sonraki sürümde. */
 const KUR=[['Dolar',42.50,0.21],['Euro',49.20,-0.14],['Sterlin',56.10,0.08],['Gram altın',5650,0.62]];
 const ABONE_ONERI=['Netflix','Spotify','YouTube Premium','Amazon Prime','Disney+','iCloud','Spor salonu'];
 const HEDEF_ONERI=['Yeni telefon','Tatil','Araba','Acil durum fonu','Bilgisayar','Düğün'];
@@ -299,7 +300,7 @@ function odemeler(){
    <div class="kv"><span class="${d[1]}">${d[0]}</span><small>${hatYazi(r)}</small></div><div class="acts">${x?`<button class="sm p" data-a="hatTamam" data-v="${esc(x.key)}">Tamamlandı</button>`:''}<button class="sm" data-a="hatDuz" data-v="${r.id}">Düzenle</button></div></div>`}).join(''):'<div class="empty">Muayene, vergi, aidat gibi aklında tutmak istediğin her şeyi ekle.</div>');
   const kx=S.kartlar.filter(k=>k.tur==='kredi'&&k.kesim&&k.sonOdeme);
   h+=`<p class="note">Kredi kartı ekstreleri${kx.length?` (${kx.map(k=>esc(k.ad)).join(', ')})`:''} ve kredi taksitleri kendiliğinden hatırlatılır; ayarları kartın ve kredinin Düzenle ekranında.</p>`}
- return h+`<p class="note">Hatırlatmalar Özet sekmesinde görünür. Mağaza sürümünde telefon bildirimi olarak gelecek.</p>`}
+ return h+`<p class="note">Hatırlatmalar Özet sekmesinde görünür. Telefon bildirimi desteği yakında eklenecek.</p>`}
 
 const hedefBirik=h=>h.katki.reduce((t,k)=>t+k.tutar,0);
 function motive(p){return p>=100?'Hedefe ulaştın, tebrikler!':p>=75?'Son düzlük, az kaldı!':p>=50?'Yarıyı geçtin, harika gidiyorsun.':p>=25?'Çeyreği geçtin, böyle devam.':p>0?'Güzel başlangıç, her küçük adım sayılır.':'İlk adımı at, küçük bir miktarla başla.'}
@@ -527,14 +528,14 @@ document.addEventListener('click',e=>{
  else if(a==='pk'){pk(v);return}
  else if(a==='pinAc'){pinG={mod:'kur1',g:''};pinCiz();return}
  else if(a==='pinKapat'){pinG={mod:'kapat',g:''};pinCiz();return}
- else if(a==='pinUnut'){$('#kilit').innerHTML=`<h2>PIN'i mi unuttun?</h2><p style="max-width:360px">Güvenliğin için PIN'siz açmanın tek yolu bu cihazdaki tüm Cebim verilerini silmek. Mağaza sürümünde Face ID veya parmak iziyle de açabileceksin.</p><div class="row" style="width:min(360px,100%)"><button data-a="pinGeri">Geri dön</button><button class="p" data-a="pinSifirla">Verileri sil</button></div>`;return}
+ else if(a==='pinUnut'){$('#kilit').innerHTML=`<h2>PIN'i mi unuttun?</h2><p style="max-width:360px">Güvenliğin için PIN'siz açmanın tek yolu bu cihazdaki tüm Cebim verilerini silmek.</p><div class="row" style="width:min(360px,100%)"><button data-a="pinGeri">Geri dön</button><button class="p" data-a="pinSifirla">Verileri sil</button></div>`;return}
  else if(a==='pinGeri'){pinCiz();return}
  else if(a==='pinSifirla'){S=tamamla({butce:0,islemler:[]});kilitli=false;pinG=null;$('#kilit').classList.remove('on');toast('Veriler silindi, kilit kaldırıldı')}
  else if(a==='kurBilgi'){ac(`<h2 style="margin-top:0">Döviz ve altın</h2>${KUR.map(([n,v,d])=>`<div class="kv" style="font-size:16px;padding:8px 0;border-bottom:1px solid var(--line)"><b>${n}</b><span class="num">${v.toLocaleString('tr-TR',{maximumFractionDigits:2})} ₺ <span class="${d>=0?'pos':'neg'}">${d>=0?'▲':'▼'} %${Math.abs(d).toLocaleString('tr-TR')}</span></span></div>`).join('')}
-  <div class="info">Bunlar örnek değerlerdir; prototip internetten veri çekemiyor. Mağaza sürümünde kurlar canlı bir kaynaktan birkaç dakikada bir güncellenecek.</div><div class="row"><button class="p" data-a="kapat">Tamam</button></div>`);return}
+  <div class="info">Bunlar örnek değerlerdir, güncel kur değildir. Canlı kur desteği bir sonraki güncellemeyle gelecek.</div><div class="row"><button class="p" data-a="kapat">Tamam</button></div>`);return}
  else if(a==='ornekSil'){['islemler','sabitler','hesaplar','kartlar','notlar','hatirlaticilar','hedefler'].forEach(k=>S[k]=S[k].filter(i=>!i.ornek));S.katSinir={};S.odenen={};S.islemler.forEach(i=>{if(i.sabitId)S.odenen[i.sabitId+'|'+i.ayKey]=i.id});toast('Örnek veriler silindi')}
  else if(a==='ayarlar'){ac(`<h2 style="margin-top:0">Ayarlar</h2><label for="bIn">Aylık gider bütçesi (₺)</label><input id="bIn" inputmode="decimal" value="${S.butce}"><div class="row"><button class="p" data-a="butceKaydet">Bütçeyi kaydet</button></div>
-  <label>Uygulama kilidi</label><button data-a="${S.pin?'pinKapat':'pinAc'}" style="width:100%">${S.pin?'PIN kilidini kapat':'PIN ile kilitle'}</button><small style="margin-top:4px">Açılışta ve uygulamaya 1 dakikadan sonra döndüğünde PIN sorulur. Mağaza sürümünde Face ID ve parmak izi de olacak.</small>
+  <label>Uygulama kilidi</label><button data-a="${S.pin?'pinKapat':'pinAc'}" style="width:100%">${S.pin?'PIN kilidini kapat':'PIN ile kilitle'}</button><small style="margin-top:4px">Açılışta ve uygulamaya 1 dakikadan sonra döndüğünde PIN sorulur.</small>
   <label>Kategori sınırları</label><button data-a="sinirlar" style="width:100%">Sınırları düzenle</button>
   <label>Verileri dışa aktar</label><button data-a="csv" style="width:100%">Seçili ayı CSV olarak kopyala</button>
   <label>Ortak hesap</label><button data-a="pro" style="width:100%">Ortak hesap (yakında, ücretli)</button>
