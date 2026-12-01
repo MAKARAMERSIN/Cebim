@@ -37,6 +37,8 @@
 	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>Harcamana fiş fotoğrafı ekleyebilmen için kamera kullanılır. Fotoğraf yalnızca telefonunda saklanır.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Uygulama kilidini Face ID ile açabilmen için kullanılır. Yüz bilgin Cebim tarafından görülmez ve saklanmaz.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Harcamana galeriden fiş fotoğrafı ekleyebilmen için fotoğraflarına erişilir. Fotoğraf yalnızca telefonunda saklanır.</string>
 	<key>UISupportedInterfaceOrientations</key>

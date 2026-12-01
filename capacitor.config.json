@@ -2,5 +2,10 @@
   "appId": "com.makaramersin.cebim",
   "appName": "Cebim",
   "webDir": "www",
-  "android": { "backgroundColor": "#ffffff" }
+  "android": { "backgroundColor": "#16151a" },
+  "ios": { "backgroundColor": "#16151a" },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_cebim", "iconColor": "#FF6B4A" },
+    "Keyboard": { "resize": "native" }
+  }
 }
