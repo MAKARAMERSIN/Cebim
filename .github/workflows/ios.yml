@@ -19,6 +19,14 @@ jobs:
           node-version: 24
           cache: npm
 
+      - name: Xcode 26 sec
+        run: |
+          ls -d /Applications/Xcode*.app || true
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$X" ]; then echo "Xcode 26 bulunamadi"; exit 1; fi
+          sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+
       - name: Web dosyalarini hazirla
         run: |
           npm ci
@@ -58,9 +66,9 @@ jobs:
             -archivePath "$RUNNER_TEMP/Cebim.xcarchive" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
             MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION=${{ github.run_number }}${{ github.run_attempt }} \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="-" AD_HOC_CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO PROVISIONING_PROFILE_SPECIFIER="" \
             archive | tail -30
-          # Arsiv imzasiz alinir; dagitim imzasini asagidaki export adimi
+          # Arsiv gecici (ad-hoc) imzayla alinir; dagitim imzasini asagidaki export adimi
           # Apple'in bulut imzalamasiyla (API anahtari) yapar. Bu sayede
           # hesapta kayitli cihaz gerekmez.
           sed "s/TEAM_ID_PLACEHOLDER/$TEAM_ID/" ios/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
