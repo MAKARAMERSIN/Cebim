@@ -8,6 +8,9 @@ on:
 jobs:
   build:
     runs-on: macos-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v5
 
@@ -37,6 +40,7 @@ jobs:
             -configuration Debug -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO build | tail -20
+          echo "### iOS kontrol derlemesi basarili" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Arsivle ve TestFlight'a yukle
         if: steps.anahtar.outputs.var == '1'
