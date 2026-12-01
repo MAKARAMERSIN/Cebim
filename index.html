@@ -172,7 +172,8 @@ const MAGAZA_IOS='https://apps.apple.com/tr/app/id'+IOS_ID,MAGAZA_AND='https://p
 const KRENK2=['#ff6b4a','#ffb020','#3d7cf2','#8a5cf6','#1f8a4c','#c0263a','#be185d','#0e7490','#e879a6','#14a3a3','#a16207','#7cc242','#334155','#d97706'];
 /* yerel (telefon) özellikleri: uygulama içinde Capacitor, tarayıcıda yok */
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),PLAT=CAP&&CAP.getPlatform?CAP.getPlatform():'web';
-const _pl={};const P=n=>{if(!NATIVE)return null;try{return _pl[n]||(_pl[n]=CAP.registerPlugin(n))}catch(e){return null}};
+/* eklentiye doğrudan köprü üzerinden eriş (Capacitor çekirdek paketi olmadan) */
+const _pl={};const P=n=>{if(!NATIVE||!CAP.nativePromise)return null;return _pl[n]||(_pl[n]=new Proxy({},{get:(_,m)=>m==='then'?undefined:m==='addListener'?(ev,cb)=>CAP.addListener(n,ev,cb):(o)=>CAP.nativePromise(n,String(m),o||{})}))};
 const ABONE_ONERI=['Netflix','Spotify','YouTube Premium','Amazon Prime','Disney+','iCloud','Spor salonu'];
 const HEDEF_ONERI=['Yeni telefon','Tatil','Araba','Acil durum fonu','Bilgisayar','Düğün'];
 const $=s=>document.querySelector(s);
@@ -562,7 +563,7 @@ function ayarlar(){const ad=bioAd(),seg=(a,ops,cur)=>`<div class="seg">${ops.map
  ${S.pin&&bioD.var?`<div class="two" style="align-items:center;margin-top:6px"><span class="mut">${ad} ile aç</span>${seg('bio',[['1','Açık'],['0','Kapalı']],S.bio?'1':'0')}</div>`:''}
  <label>Yedekleme</label><button class="lrow" data-a="yedekAl">Yedek al <span>${S.sonYedek?'Son: '+S.sonYedek.split('-').reverse().join('.'):'Henüz yok'}</span></button><label class="lrow" for="yedekIn" style="margin:6px 0 0">Yedekten geri yükle <span>›</span></label>
  <label>Kategoriler</label><button class="lrow" data-a="katListe">Kategorilerim <span>${S.ozelKat.length?S.ozelKat.length+' özel':'Ekle'} ›</span></button>
- <label>İletişim ve geri bildirim</label><a class="lrow" href="${mail}">Öneri / sorun bildir <span>✉︎</span></a><a class="lrow" href="${puan}">Uygulamayı değerlendir <span>★</span></a><button class="lrow" data-a="paylas">Uygulamayı paylaş <span>↗</span></button><button class="lrow" data-a="gizlilik">Gizlilik politikası <span>›</span></button>
+ <label>İletişim ve geri bildirim</label><a class="lrow" href="${mail}">Öneri / sorun bildir <span>✉︎</span></a><a class="lrow" href="${puan}">Uygulamayı değerlendir <span>★</span></a><button class="lrow" data-a="paylas">Uygulamayı paylaş <span>↗︎</span></button><button class="lrow" data-a="gizlilik">Gizlilik politikası <span>›</span></button>
  <label>Tehlikeli bölge</label><button data-a="hepsiniSil" style="width:100%;color:var(--bad)">Tüm verileri sil</button>
  <p class="mut" style="text-align:center;margin:14px 0 0">Cebim ${surum()}</p>`,'ayarlar')}
 function katListe(){form=null;ac(`<h2>Kategorilerim</h2><p class="mut" style="margin-top:0">Kendi kategorilerini ekle; işlem eklerken listede görünür.</p>
