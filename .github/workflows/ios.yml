@@ -60,19 +60,7 @@ jobs:
         run: |
           KEY_PATH="$RUNNER_TEMP/AuthKey_$KEY_ID.p8"
           printf '%s' "$KEY_P8" > "$KEY_PATH"
-          AUTH="-allowProvisioningUpdates -authenticationKeyPath $KEY_PATH -authenticationKeyID $KEY_ID -authenticationKeyIssuerID $ISSUER_ID"
-          xcodebuild -project ios/App/App.xcodeproj -scheme App \
-            -configuration Release -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/Cebim.xcarchive" \
-            DEVELOPMENT_TEAM="$TEAM_ID" \
-            MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION=${{ github.run_number }}${{ github.run_attempt }} \
-            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="-" AD_HOC_CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO PROVISIONING_PROFILE_SPECIFIER="" \
-            archive | tail -30
-          # Arsiv gecici (ad-hoc) imzayla alinir; dagitim imzasini asagidaki export adimi
-          # Apple'in bulut imzalamasiyla (API anahtari) yapar. Bu sayede
-          # hesapta kayitli cihaz gerekmez.
-          sed "s/TEAM_ID_PLACEHOLDER/$TEAM_ID/" ios/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Cebim.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
-            -exportPath "$RUNNER_TEMP/cikti" $AUTH | tail -30
+          export KEY_PATH
+          export BUILD_NUM="${{ github.run_number }}${{ github.run_attempt }}"
+          fastlane ios beta
           rm -f "$KEY_PATH"
