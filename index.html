@@ -13,6 +13,7 @@
 :root{color-scheme:light;--bg:#ffffff;--ink:#1c1b22;--mut:#62616b;--card:#fff3ee;--soft:#f5f4f6;--line:#ebe8e6;--acc:#ff6b4a;--acct:#c8401f;--ok:#1f8a4c;--bad:#c0263a;--warn:#a15c00;--mtr:#ece9ee;--late:#fde8ea;--st:max(env(safe-area-inset-top),var(--safe-area-inset-top,0px));--sb:max(env(safe-area-inset-bottom),var(--safe-area-inset-bottom,0px))}
 :root[data-theme=dark]{color-scheme:dark;--bg:#16151a;--ink:#f2f1f4;--mut:#a6a5ae;--card:#241f24;--soft:#1f1e23;--line:#302e34;--acct:#ff8a6e;--ok:#4ccb80;--bad:#ff7d8a;--warn:#ffc061;--mtr:#33303a;--late:#3a1d22}
 [hidden]{display:none!important}
+::-webkit-scrollbar{display:none;width:0;height:0}*{scrollbar-width:none}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{touch-action:manipulation;overflow-x:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body,button,.item,label,h1,h2,h3,p,span,small,b,div{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -46,7 +47,7 @@ label{display:block;font-weight:700;font-size:14px;margin:12px 0 5px}
 .ring .c .big{font-size:clamp(18px,5.5vw,26px)}
 .kpi{display:grid;gap:10px}.kpi .big{font-size:clamp(22px,6.5vw,30px)}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
-.trio div{background:var(--soft);border-radius:14px;padding:10px 12px}.trio b{font-size:17px;display:block}
+.trio div{background:var(--soft);border-radius:14px;padding:10px 12px}.trio b{font-size:17px;display:block;overflow:hidden}
 .meter{height:10px;border-radius:10px;background:var(--mtr);overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--acc);border-radius:10px}
 .hero .meter{background:var(--bg)}
 .meter.over i{background:var(--bad)}.meter.ok i{background:var(--ok)}.meter.yel i{background:#e5a000}
@@ -56,7 +57,7 @@ label{display:block;font-weight:700;font-size:14px;margin:12px 0 5px}
 .days{display:flex;align-items:flex-end;gap:2px;height:110px;border-bottom:1px solid var(--line)}
 .days div{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
 .yr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:140px;border-bottom:1px solid var(--line)}
-.yr .m{display:flex;gap:1px;align-items:flex-end;height:100%}.yr .m i{flex:1;border-radius:3px 3px 0 0;min-height:1px}
+.yr .m{display:flex;gap:1px;align-items:flex-end;height:100%;cursor:pointer;border-radius:4px}.yr .m.on{background:var(--soft);outline:2px solid var(--line)}.yr .m i{flex:1;border-radius:3px 3px 0 0;min-height:1px}
 .axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px}
 .axis12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font-size:11px;color:var(--mut);text-align:center;margin-top:4px}
 .legend{display:flex;gap:14px;font-size:13px;color:var(--mut);margin-top:6px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
@@ -241,7 +242,9 @@ const islemAy=k=>S.islemler.filter(i=>i.t.startsWith(k));
 function yeniOnce(l){const ix=new Map(S.islemler.map((x,i)=>[x,i]));return [...l].sort((a,b)=>b.t.localeCompare(a.t)||(ix.get(b)??0)-(ix.get(a)??0))}
 const topla=(l,tip)=>l.filter(i=>i.tip===tip).reduce((t,i)=>t+i.tutar,0);
 function katGrup(l,tip){const kats=tip==='gelir'?lK():gK();return kats.map(k=>({...k,t:l.filter(i=>i.tip===tip&&i.kat===k.id).reduce((a,i)=>a+i.tutar,0)})).filter(k=>k.t>0).sort((a,b)=>b.t-a.t)}
-const barList=(l,top)=>l.length?`<div class="bars">${l.map(k=>`<div class="bar"><div class="l"><b>${esc(k.ad)}</b><span class="num">${para(k.t)} <small style="display:inline">%${Math.round(k.t/top*100)}</small></span></div><div class="track"><i style="width:${k.t/l[0].t*100}%;background:${k.r}"></i></div></div>`).join('')}</div>`:'<div class="empty">Kayıt yok.</div>';
+const yuzde=(a,b)=>{if(!b||!a)return'%0';const r=a/b*100;return r<1?"%1'den az":'%'+Math.round(r)};
+const olcek=t=>t.length>12?'font-size:15px':t.length>10?'font-size:18px':t.length>8?'font-size:21px':'';
+const barList=(l,top)=>l.length?`<div class="bars">${l.map(k=>`<div class="bar"><div class="l"><b>${esc(k.ad)}</b><span class="num">${para(k.t)} <small style="display:inline">${yuzde(k.t,top)}</small></span></div><div class="track"><i style="width:${k.t/l[0].t*100}%;background:${k.r}"></i></div></div>`).join('')}</div>`:'<div class="empty">Kayıt yok.</div>';
 function islemSatir(i){const k=katBul(i.kat),g=i.tip==='gelir';
  return `<button class="item" data-a="duzenle" data-v="${esc(i.id)}"><span class="dot" style="background:${k.r}"></span><span><b>${esc(i.not||k.ad)}${i.taksitSay?` · ${i.taksitNo}/${i.taksitSay}`:''}</b><span class="mut">${k.ad} · ${esc(odemeAd(i.odeme))}${i.taksitSay?' · Taksit':''}${i.foto?' · Fotoğraflı':''}</span></span><span class="num ${g?'pos':''}" style="font-weight:800">${g?'+':'−'}${para(i.tutar)}</span></button>`}
 const ayNav=(a,k)=>`<div class="month"><button class="ghost" data-a="${a}" data-v="-1" aria-label="Önceki">‹</button><b>${k}</b><button class="ghost" data-a="${a}" data-v="1" aria-label="Sonraki">›</button></div>`;
@@ -262,10 +265,10 @@ function ozet(){
  const son=yeniOnce(S.islemler.filter(i=>i.t<=bg)).slice(0,8),yd=S.islemler.length>=5&&(!S.sonYedek||gunFark(S.sonYedek)<=-30);
  return ayNav('ay',ayAd(ay))+
  `<section class="hero" data-a="dilimSifir"><div class="ring"><svg viewBox="0 0 120 120" class="${sd?'sec':''}" role="img" aria-label="Kategorilere göre gider"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--soft)" stroke-width="14"/>${halka}</svg>
- <div class="c">${sd?`<small style="color:${sd.r};font-weight:800">${esc(sd.ad)}</small><span class="big num">${para(sd.t)}</span><small>giderin %${Math.round(sd.t/gid*100)}'i</small>`:S.butce?`<small>${kalan>=0?'Kalan bütçe':'Bütçe aşıldı'}</small><span class="big num ${kalan<0?'neg':''}">${para(Math.abs(kalan))}</span>`:`<small>Bu ay gider</small><span class="big num">${para(gid)}</span>`}</div></div>
+ <div class="c">${sd?`<small style="color:${sd.r};font-weight:800">${esc(sd.ad)}</small><span class="big num" style="${olcek(para(sd.t))}">${para(sd.t)}</span><small>giderin ${yuzde(sd.t,gid)}${sd.t/gid*100<1?'':"'i"}</small>`:S.butce?`<small>${kalan>=0?'Kalan bütçe':'Bütçe aşıldı'}</small><span class="big num ${kalan<0?'neg':''}" style="${olcek(para(Math.abs(kalan)))}">${para(Math.abs(kalan))}</span>`:`<small>Bu ay gider</small><span class="big num" style="${olcek(para(gid))}">${para(gid)}</span>`}</div></div>
  <div class="kpi">${S.butce?`<div><small>Bu ay gider</small><div class="big num">${para(gid)}</div><div class="meter ${oran>100?'over':''}"><i style="width:${Math.min(100,oran)}%"></i></div><small>${para(S.butce)} bütçeden %${Math.round(oran)} kullanıldı · <button class="lnk" data-a="butce" style="font-size:13px;min-height:24px">Düzenle</button></small></div>
  ${buAy&&gecen<gs?`<small>Ay sonuna kadar günde ${para(Math.max(0,Math.round(kalan/(gs-gecen+1))))} harcayabilirsin</small>`:''}`:`<div><small>Bütçe belirlersen ne kadar kaldığını burada gösteririz.</small><button class="sm" data-a="butce" style="margin-top:8px">Aylık bütçe belirle</button></div>`}</div>
- ${kt.length?`<div style="grid-column:1/-1"><div class="legend2">${kt.map(k=>`<button data-a="dilim" data-v="${k.id}" class="${sd&&sd.id!==k.id?'off':''}"><i style="background:${k.r}"></i>${esc(k.ad)} %${Math.round(k.t/gid*100)}</button>`).join('')}</div>
+ ${kt.length?`<div style="grid-column:1/-1"><div class="legend2">${kt.map(k=>`<button data-a="dilim" data-v="${k.id}" class="${sd&&sd.id!==k.id?'off':''}"><i style="background:${k.r}"></i>${esc(k.ad)} ${yuzde(k.t,gid)}</button>`).join('')}</div>
  <button class="lnk" data-a="analizAc" style="margin-top:4px">Detaylı analiz →</button></div>`:''}</section>
  <div class="trio"><div><small>Gelir</small><b class="num pos">${para(gel)}</b></div><div><small>Gider</small><b class="num">${para(gid)}</b></div><div><small>Kalan</small><b class="num ${gel-gid<0?'neg':'pos'}">${para(gel-gid)}</b></div></div>
  <h2>Hatırlatmalar</h2>${yd?`<div class="rem"><div><b>Verilerini yedekle</b><small>${S.sonYedek?`Son yedek ${-gunFark(S.sonYedek)} gün önce`:'Henüz yedek almadın'} · telefon değişirse kaybolmasın</small></div><button class="sm p" data-a="yedekAl">Yedek al</button></div>`:''}${hat.length?hat.map(remKart).join(''):yd?'':'<div class="empty">Bugün için hatırlatma yok.</div>'}
@@ -293,7 +296,7 @@ function analiz(){
  if(ayMod){const [y,m]=st.ay.split('-').map(Number),gs=aySay(y,m),gn=Array.from({length:gs},(_,i)=>topla(l.filter(x=>+x.t.slice(8)===i+1),'gider')),mx=Math.max(1,...gn);
   h+=`<h2>Günlere göre gider</h2><div class="days">${gn.map((t,i)=>`<div style="height:${t/mx*100}%" title="${i+1} ${AYLAR[m-1]}: ${para(t)}"></div>`).join('')}</div><div class="axis"><span>1</span><span>${Math.ceil(gs/2)}</span><span>${gs}</span></div>`}
  else{const a12=Array.from({length:12},(_,i)=>{const x=islemAy(`${st.yil}-${pad(i+1)}`);return[topla(x,'gelir'),topla(x,'gider')]}),mx=Math.max(1,...a12.flat());
-  h+=`<h2>Aylara göre gelir ve gider</h2><div class="yr">${a12.map(([a,b],i)=>`<div class="m" title="${AYLAR[i]}: gelir ${para(a)}, gider ${para(b)}"><i style="height:${a/mx*100}%;background:var(--ok)"></i><i style="height:${b/mx*100}%;background:var(--acc)"></i></div>`).join('')}</div>
+  h+=`<h2>Aylara göre gelir ve gider</h2>${st.secAy!=null&&a12[st.secAy]?`<div class="info" style="margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${AYLAR[st.secAy]}</b><span>Gelir <b class="num pos">${para(a12[st.secAy][0])}</b></span><span>Gider <b class="num">${para(a12[st.secAy][1])}</b></span><span>Net <b class="num ${a12[st.secAy][0]-a12[st.secAy][1]<0?'neg':'pos'}">${para(a12[st.secAy][0]-a12[st.secAy][1])}</b></span></div>`:'<small style="display:block;margin-bottom:6px">Ayrıntı için bir aya dokun.</small>'}<div class="yr">${a12.map(([a,b],i)=>`<div class="m ${st.secAy===i?'on':''}" data-a="secAy" data-v="${i}" title="${AYLAR[i]}: gelir ${para(a)}, gider ${para(b)}"><i style="height:${a/mx*100}%;background:var(--ok)"></i><i style="height:${b/mx*100}%;background:var(--acc)"></i></div>`).join('')}</div>
   <div class="axis12">${AYLAR.map(a=>`<span>${a.slice(0,3)}</span>`).join('')}</div><div class="legend"><span style="--c:var(--ok)">Gelir</span><span style="--c:var(--acc)">Gider</span></div>`}
  h+=`<h2>Gider kategorileri</h2>${barList(kg,gid)}<h2>Gelir kaynakları</h2>${barList(kgl,gel)}`;
  const ref=ayMod?st.ay:(String(st.yil)===bugun().slice(0,4)?bugun().slice(0,7):`${st.yil}-12`);
@@ -385,8 +388,9 @@ function ac(html,key,xa){const pn=$('#panel'),sh=$('#sheet'),acikti=sh.classList
  xa=xa||(calc&&calc.hedef?'calcGeri':'kapat');key=key||'t:'+bas;
  pn.innerHTML=`<div class="phead"><h2>${bas}</h2><button class="xbtn" data-a="${xa}" aria-label="Kapat">✕</button></div>`+html;
  pn.classList.toggle('hasfoot',html.includes('class="foot"'));
- if(!acikti||key!==panelKey){pn.scrollTop=0;toastGizle()}panelKey=key;sh.classList.add('on')}
-function kapat(){$('#sheet').classList.remove('on');form=null;calc=null;panelKey='';if(pinG&&pinG.mod!=='kilit')pinG=null}
+ if(!acikti||key!==panelKey){pn.scrollTop=0;toastGizle()}panelKey=key;sh.classList.add('on');sayfaKilit(true)}
+let kilitY=null;function sayfaKilit(on){const b=document.body;if(on){if(kilitY!=null)return;kilitY=window.scrollY||0;b.style.position='fixed';b.style.top=-kilitY+'px';b.style.left='0';b.style.right='0';b.style.overflow='hidden'}else{if(kilitY==null)return;b.style.position=b.style.top=b.style.left=b.style.right=b.style.overflow='';window.scrollTo(0,kilitY);kilitY=null}}
+function kapat(){$('#sheet').classList.remove('on');sayfaKilit(false);form=null;calc=null;panelKey='';if(pinG&&pinG.mod!=='kilit')pinG=null}
 function formOku(){if(!form)return;document.querySelectorAll('#panel [data-f]').forEach(e=>form[e.dataset.f]=e.value)}
 function formCiz(){const f=form;let h='';
  if(f.tur==='islem'){const kats=f.tip==='gelir'?lK():gK(),t=sayi(f.tutar),n=+f.taksit||1,taksitli=!f.id&&f.tip==='gider'&&String(f.odeme).startsWith('k:');
@@ -510,7 +514,7 @@ function pk(v){if(v==='⌫'){pinG.g=pinG.g.slice(0,-1);pinCiz();return}if(pinG.g
   else if(m==='kur2'){if(g===pinG.ilk){S.pin=hs(g);kaydet();kapat();toast('Uygulama kilidi açıldı');render();return}pinG={mod:'kur1',g:'',mesaj:'PIN\'ler eşleşmedi, baştan gir'}}
   else if(m==='kapat'){if(hs(g)===S.pin){S.pin=null;S.bio=false;kaydet();kapat();toast('Uygulama kilidi kapatıldı');render();return}pinG.g='';pinG.mesaj='PIN yanlış'}
   pinCiz()}}
-function kilitle(){if(!S.pin)return;kilitli=true;pinG={mod:'kilit',g:''};toastGizle();if($('#sheet').classList.contains('on')){$('#sheet').classList.remove('on');form=null;calc=null;panelKey=''}pinCiz();if(S.bio)setTimeout(bioAc,350)}
+function kilitle(){if(!S.pin)return;kilitli=true;pinG={mod:'kilit',g:''};toastGizle();if($('#sheet').classList.contains('on')){$('#sheet').classList.remove('on');sayfaKilit(false);form=null;calc=null;panelKey=''}pinCiz();if(S.bio)setTimeout(bioAc,350)}
 function kilidiAc(){pinG=null;kilitli=false;$('#kilit').classList.remove('on');render()}
 async function bioAc(){const B=P('Biyometri');if(!B||!kilitli||!S.bio)return;try{const r=await B.dogrula({neden:"Cebim'i açmak için doğrula"});if(r&&r.ok&&kilitli)kilidiAc()}catch(e){}}
 
@@ -573,7 +577,9 @@ function butceSheet(){ac(`<h2>Aylık bütçe</h2><label for="bIn">Aylık gider b
  <small style="margin-top:6px">Özet'te kalan bütçeyi ve günlük harcama sınırını gösteririz.</small><div class="foot"><div class="row">${S.butce?'<button data-a="butceSil">Bütçeyi kaldır</button>':''}<button class="p" data-a="butceKaydet">Kaydet</button></div></div>`,'butce')}
 
 /* ---------- çizim ve olaylar ---------- */
-function render(){const v={ozet,islemler,analiz,odemeler,hedefler,hesaplar}[sek];if(sek!=='ozet')secDilim=null;$('#main').innerHTML=v();
+/* uzun tutarlar kutusuna sığsın */
+function sigdir(){document.querySelectorAll('#main .trio b,#main .ring .big').forEach(e=>{let fs=parseFloat(getComputedStyle(e).fontSize);e.style.whiteSpace="nowrap";while(e.scrollWidth>e.clientWidth+1&&fs>10){fs-=1;e.style.fontSize=fs+'px'}})}
+function render(){const v={ozet,islemler,analiz,odemeler,hedefler,hesaplar}[sek];if(sek!=='ozet')secDilim=null;$('#main').innerHTML=v();sigdir();
  $('#nav').innerHTML=[['ozet','Özet'],['islemler','İşlemler'],['analiz','Analiz'],['odemeler','Ödemeler'],['hedefler','Hedefler'],['hesaplar','Hesaplar']].map(([k,t])=>`<button data-a="sek" data-v="${k}" class="${sek===k?'on':''}">${t}</button>`).join('');
  const a=$('#ara');if(a)a.addEventListener('input',e=>{ara=e.target.value;const p=e.target.selectionStart;render();const b=$('#ara');b.focus();b.setSelectionRange(p,p)})}
 
@@ -584,6 +590,7 @@ document.addEventListener('click',e=>{
  if(a==='sek'){sek=v;toastGizle();try{window.scrollTo(0,0)}catch(err){}}
  else if(a==='tumu'){sek='islemler';ay=bugun().slice(0,7);filtre='hepsi';ara='';toastGizle();try{window.scrollTo(0,0)}catch(err){}}
  else if(a==='analizAc'){sek='analiz';st.mod='ay';st.ay=ay;toastGizle();try{window.scrollTo(0,0)}catch(err){}}
+ else if(a==='secAy'){st.secAy=st.secAy===+v?null:+v}
  else if(a==='dilim'){secDilim=secDilim===v?null:v}
  else if(a==='dilimSifir'){if(!secDilim)return;secDilim=null}
  else if(a==='ay')ay=ayKay(ay,+v);
