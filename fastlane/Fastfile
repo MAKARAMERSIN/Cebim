@@ -1,6 +1,9 @@
 # Cebim - iPhone surumunu TestFlight'a yukler (GitHub Actions icinden calisir).
-# Her calismada gecici bir dagitim sertifikasi olusturur, App Store profili
-# alir, derler, yukler ve sonunda sertifikayi iptal eder (birikmesin diye).
+# Her calismada once bir onceki calismanin dagitim sertifikasini iptal eder
+# (Apple sinirina takilmamak icin), yenisini olusturur, derler ve yukler.
+# Yeni sertifika bir sonraki calismaya kadar gecerli kalir; aksi halde
+# TestFlight derlemesi kurulamiyor ("istenen uygulama yok" hatasi).
+# NOT: App Store incelemesi suresince yeni derleme baslatma.
 default_platform(:ios)
 
 platform :ios do
@@ -15,6 +18,16 @@ platform :ios do
       issuer_id: ENV["ISSUER_ID"],
       key_filepath: ENV["KEY_PATH"]
     )
+
+    Spaceship::ConnectAPI::Certificate.all.each do |c|
+      next unless %w[DISTRIBUTION IOS_DISTRIBUTION].include?(c.certificate_type)
+      begin
+        c.delete!
+        UI.message("Eski dagitim sertifikasi iptal edildi: #{c.id}")
+      rescue => e
+        UI.important("Eski sertifika iptal edilemedi: #{e.message}")
+      end
+    end
 
     begin
       get_certificates(
@@ -58,16 +71,6 @@ platform :ios do
         api_key: api_key,
         skip_waiting_for_build_processing: true
       )
-    ensure
-      cert_id = lane_context[SharedValues::CERT_CERTIFICATE_ID]
-      if cert_id
-        begin
-          Spaceship::ConnectAPI::Certificate.get(certificate_id: cert_id).delete!
-          UI.message("Gecici dagitim sertifikasi iptal edildi.")
-        rescue => e
-          UI.important("Sertifika iptal edilemedi: #{e.message}")
-        end
-      end
     end
   end
 end
