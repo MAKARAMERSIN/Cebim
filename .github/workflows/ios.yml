@@ -1,8 +1,10 @@
 name: iOS derleme
 
+# iPhone derlemesi sadece 'ios-v*' etiketiyle (veya elle) baslar;
+# boylece Android guncellemeleri App Store incelemesini etkilemez.
 on:
   push:
-    branches: [main]
+    tags: ['ios-v*']
   workflow_dispatch:
 
 jobs:
