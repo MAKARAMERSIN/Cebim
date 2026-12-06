@@ -1,0 +1,29 @@
+Hello App Review Team,
+
+Thank you for your feedback. Please find the requested information below.
+
+1. Screen recording
+The attached video shows the app from launch through the typical user flow: adding income and expenses, the summary screen, transactions list, analysis, payments, goals, accounts and settings. The app has no account registration or login, no user-generated content shared with other users, and no paid content.
+
+Important note: We tried to record this on a physical iPhone (iPhone 11, iOS 27.2.1), but installing the build through TestFlight fails on our device with the message "The requested app is not available or does not exist" (build 1.0 (121), internal testing group). Our agreements, tester invitation and build status all look correct in App Store Connect. Because of this, the attached recording was captured in the iOS Simulator using the same code as build 121. We would greatly appreciate any help with the TestFlight installation issue, and we will gladly provide a device recording as soon as we can install the build.
+
+2. Purpose and target audience
+Cebim is a personal budget and expense tracker for individuals in Turkey who want to see where their money goes each month. Users record income and expenses by category, set a monthly budget and category limits, track fixed bills, subscriptions, credit cards and installments, get reminders before payment dates, and save toward goals. It solves the problem of forgetting payments and not knowing how much has been spent, in a simple Turkish-language interface.
+
+3. Setup and access
+No login, account or sample files are required. Open the app and tap "+ Ekle" (Add) to record a transaction. The bottom tabs are: Özet (Summary), İşlemler (Transactions), Analiz (Analysis), Ödemeler (Payments: fixed bills, subscriptions, credit cards), Hedefler (Goals) and Hesaplar (Accounts). Settings are opened with the gear icon at the top right (theme, notifications, PIN / Face ID lock, backup and restore, custom categories, contact).
+
+4. External services
+None. The app does not use any external servers, data providers, authentication services, payment processors, analytics or AI services. All data is stored only on the device. Only on-device iOS features are used: local notifications for payment reminders, Face ID for the optional app lock, and the system share sheet for backups initiated by the user.
+
+5. Regional differences
+The app works the same in all regions. Its interface is in Turkish and amounts are shown in Turkish lira.
+
+6. Regulated industry
+The app does not operate in a regulated industry. It does not connect to banks, move money, or provide financial, investment or credit services; it is only a personal record-keeping tool. It contains no protected third-party material.
+
+7. In-App Purchase
+The app has no In-App Purchases. It is completely free.
+
+Thank you,
+Mehmet Alptürk Karamersin
