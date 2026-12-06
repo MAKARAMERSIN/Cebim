@@ -4,7 +4,7 @@ name: iOS simulator ekran kaydi (App Review)
 # otomatik bir kullanim akisini kaydeder. Magazaya giden surume dokunmaz.
 on:
   push:
-    tags: ['demo-v*']
+    branches: ['demo-kayit']
   workflow_dispatch:
 
 jobs:
