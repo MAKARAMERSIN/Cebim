@@ -7,6 +7,9 @@ on:
     branches: ['demo-kayit']
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   kayit:
     runs-on: macos-15-intel
@@ -81,3 +84,14 @@ jobs:
           path: |
             cebim-demo.mov
             son.png
+
+      - name: Videoyu demo-video dalina koy
+        run: |
+          mkdir -p /tmp/out && cp cebim-demo.mov son.png /tmp/out/
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git checkout --orphan demo-video
+          git rm -rfq . >/dev/null
+          cp /tmp/out/* .
+          git add cebim-demo.mov son.png
+          git commit -qm "Simulator ekran kaydi ${{ github.run_number }}"
+          git push -f origin demo-video
