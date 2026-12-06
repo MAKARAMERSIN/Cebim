@@ -1,0 +1,81 @@
+name: iOS simulator ekran kaydi (App Review)
+
+# Sadece elle baslatilir. Build 121 ile ayni kodu simulatorde calistirip
+# otomatik bir kullanim akisini kaydeder. Magazaya giden surume dokunmaz.
+on:
+  workflow_dispatch:
+
+jobs:
+  kayit:
+    runs-on: macos-15-intel
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Xcode 26 sec
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+
+      - name: Build 121 ile ayni web dosyalari + demo betigi
+        run: |
+          git show a2725d5:capacitor.config.json > capacitor.config.json
+          git show a2725d5:index.html > index.html
+          npm ci
+          npm run www
+          cp demo/demo.js www/demo.js
+          sed -i '' 's#<head>#<head><script src="demo.js"></script>#' www/index.html
+          grep -c 'demo.js' www/index.html
+          npx cap sync ios
+
+      - name: Simulator icin derle
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -5
+          ls build/Build/Products/Debug-iphonesimulator/
+
+      - name: Simulatoru ac
+        run: |
+          xcrun simctl list devices available
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          c=[x for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]
+          pro=[x for x in c if 'Pro' in x['name'] and 'Max' not in x['name']]
+          print((pro or c)[-1]['udid'])")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/App.app
+          sleep 20
+
+      - name: Kaydi al
+        run: |
+          xcrun simctl io "$UDID" recordVideo --codec=h264 --force cebim-demo.mov &
+          REC=$!
+          sleep 3
+          xcrun simctl launch "$UDID" com.makaramersin.cebim
+          sleep 170
+          xcrun simctl io "$UDID" screenshot son.png
+          kill -INT $REC
+          wait $REC || true
+          ls -la cebim-demo.mov son.png
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cebim-demo
+          path: |
+            cebim-demo.mov
+            son.png
