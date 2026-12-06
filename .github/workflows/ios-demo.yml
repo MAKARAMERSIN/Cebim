@@ -3,6 +3,8 @@ name: iOS simulator ekran kaydi (App Review)
 # Sadece elle baslatilir. Build 121 ile ayni kodu simulatorde calistirip
 # otomatik bir kullanim akisini kaydeder. Magazaya giden surume dokunmaz.
 on:
+  push:
+    tags: ['demo-v*']
   workflow_dispatch:
 
 jobs:
