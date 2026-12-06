@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>aktar</title>
+<script>
+fetch('cebim-app-review.mp4').then(r=>r.arrayBuffer()).then(buf=>{
+  const t=window.parent!==window?window.parent:window.opener;
+  if(t)t.postMessage({buf},'https://appstoreconnect.apple.com',[buf]);
+  document.title='gonderildi';
+});
+</script>
